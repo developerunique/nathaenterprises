@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Natha Enterprises | Manufacturing Solutions</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f9f9f9;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Roboto', sans-serif;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 1rem;
+        }
+
+        p {
+            margin-bottom: 1rem;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            border-radius: 4px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background-color: #d35400;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #e67e22;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(211, 84, 0, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: #d35400;
+            border: 2px solid #d35400;
+        }
+
+        .btn-secondary:hover {
+            background-color: #d35400;
+            color: white;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .section-header h2 {
+            font-size: 2.5rem;
+            color: #d35400;
+            margin-bottom: 10px;
+        }
+
+        .section-header p {
+            color: #666;
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .highlight {
+            color: #d35400;
+        }
+
+        /* Header Styles */
+        .header {
+            background-color: white;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #d35400, #e67e22);
+            color: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            margin-bottom: 0;
+            color: #d35400;
+        }
+
+        .logo p {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 0;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .nav-link {
+            font-weight: 500;
+            color: #333;
+            position: relative;
+            padding: 5px 0;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: #d35400;
+        }
+
+        .nav-link.active {
+            color: #d35400;
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: #d35400;
+        }
+
+        .menu-toggle {
+            display: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #d35400;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.8)), 
+                        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23222"/><path d="M0,0 L100,100 M100,0 L0,100" stroke="%23d35400" stroke-width="1"/><circle cx="50" cy="50" r="20" fill="none" stroke="%23e67e22" stroke-width="2"/></svg>');
+            background-size: 300px;
+            background-position: center;
+            color: white;
+            padding: 150px 0 80px;
+            margin-top: 70px;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            margin-bottom: 60px;
+        }
+
+        .badge {
+            display: inline-block;
+            background-color: rgba(211, 84, 0, 0.9);
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            max-width: 600px;
+            opacity: 0.9;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            padding: 30px;
+            margin-top: 50px;
+        }
+
+        .stat {
+            text-align: center;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .stat h3 {
+            font-size: 2.5rem;
+            color: #f39c12;
+            margin-bottom: 5px;
+        }
+
+        .stat p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 0;
+        }
+
+        /* About Section */
+        .about {
+            padding: 100px 0;
+            background-color: white;
+        }
+
+        .about-content {
+            display: flex;
+            align-items: center;
+            gap: 50px;
+            flex-wrap: wrap;
+        }
+
+        .about-icon-container {
+            flex: 1;
+            min-width: 300px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .about-icon {
+            width: 300px;
+            height: 300px;
+            background: linear-gradient(135deg, rgba(211, 84, 0, 0.1), rgba(230, 126, 34, 0.1));
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .about-icon i {
+            font-size: 8rem;
+            color: #d35400;
+        }
+
+        .experience-badge {
+            position: absolute;
+            bottom: -20px;
+            right: -20px;
+            background-color: #d35400;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(211, 84, 0, 0.3);
+        }
+
+        .experience-badge h3 {
+            font-size: 2.5rem;
+            margin-bottom: 0;
+        }
+
+        .experience-badge p {
+            margin-bottom: 0;
+            font-size: 0.9rem;
+        }
+
+        .about-text {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .about-text h3 {
+            font-size: 2rem;
+            color: #d35400;
+            margin-bottom: 20px;
+        }
+
+        .about-text > p {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            color: #555;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .feature {
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .feature:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .feature i {
+            font-size: 1.8rem;
+            color: #d35400;
+            margin-bottom: 15px;
+        }
+
+        .feature h4 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: #d35400;
+        }
+
+        .feature p {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 0;
+        }
+
+        /* Services Section */
+        .services {
+            padding: 100px 0;
+            background-color: #f8f9fa;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 30px;
+        }
+
+        .service-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .service-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .service-icon {
+            width: 70px;
+            height: 70px;
+            background-color: rgba(211, 84, 0, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .service-icon i {
+            font-size: 1.8rem;
+            color: #d35400;
+        }
+
+        .service-card h3 {
+            font-size: 1.5rem;
+            color: #d35400;
+            margin-bottom: 15px;
+        }
+
+        .service-card p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .service-card ul {
+            list-style-type: none;
+        }
+
+        .service-card ul li {
+            padding: 5px 0;
+            color: #555;
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .service-card ul li:before {
+            content: '✓';
+            color: #d35400;
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+
+        /* Products Section */
+        .products {
+            padding: 100px 0;
+            background-color: white;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 30px;
+        }
+
+        .product-card {
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .product-icon-container {
+            position: relative;
+            height: 200px;
+            background: linear-gradient(135deg, rgba(211, 84, 0, 0.1), rgba(230, 126, 34, 0.2));
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .product-icon {
+            font-size: 5rem;
+            color: #d35400;
+            transition: transform 0.5s ease;
+        }
+
+        .product-card:hover .product-icon {
+            transform: scale(1.1);
+        }
+
+        .product-category {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background-color: #d35400;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .product-info {
+            padding: 25px;
+        }
+
+        .product-info h3 {
+            font-size: 1.5rem;
+            color: #d35400;
+            margin-bottom: 10px;
+        }
+
+        .product-info p {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+        }
+
+        .product-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .product-tags span {
+            background-color: #f0f2f5;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            color: #555;
+        }
+
+        /* Contact Section */
+        .contact {
+            padding: 100px 0;
+            background-color: #f8f9fa;
+        }
+
+        .contact-container {
+            display: flex;
+            gap: 50px;
+            flex-wrap: wrap;
+            margin-bottom: 50px;
+        }
+
+        .contact-info {
+            flex: 1;
+            min-width: 300px;
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .contact-info h3 {
+            font-size: 1.8rem;
+            color: #d35400;
+            margin-bottom: 15px;
+        }
+
+        .contact-description {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .contact-details {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .contact-item {
+            display: flex;
+            gap: 15px;
+        }
+
+        .contact-item i {
+            font-size: 1.2rem;
+            color: #d35400;
+            margin-top: 5px;
+        }
+
+        .contact-item h4 {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+            color: #d35400;
+        }
+
+        .contact-item p {
+            color: #666;
+            margin-bottom: 0;
+            font-size: 0.95rem;
+        }
+
+        .contact-form {
+            flex: 1;
+            min-width: 300px;
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .contact-form h3 {
+            font-size: 1.8rem;
+            color: #d35400;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #d35400;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+        }
+
+        .contact-form button {
+            width: 100%;
+            padding: 15px;
+            font-size: 1rem;
+        }
+
+        .map-section {
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .map-section h3 {
+            font-size: 1.8rem;
+            color: #d35400;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        #map {
+            height: 400px;
+            width: 100%;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        /* Address & Map Layout */
+        .address-map-container {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .address-section {
+            flex: 1;
+            min-width: 300px;
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .address-section h3 {
+            font-size: 1.8rem;
+            color: #d35400;
+            margin-bottom: 25px;
+        }
+
+        .map-container {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        /* GST Badge */
+        .gst-badge {
+            display: inline-block;
+            background-color: #d35400;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        /* Footer */
+        .footer {
+            background-color: #d35400;
+            color: white;
+            padding: 70px 0 20px;
+        }
+
+        .footer-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 50px;
+            margin-bottom: 50px;
+        }
+
+        .footer-col {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .footer-col .logo {
+            margin-bottom: 20px;
+        }
+
+        .footer-col .logo h2 {
+            color: white;
+            margin-bottom: 0;
+        }
+
+        .footer-col .logo p {
+            color: #f8c9aa;
+        }
+
+        .footer-text {
+            color: #f8c9aa;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .social-links a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .social-links a:hover {
+            background-color: #f39c12;
+            transform: translateY(-3px);
+        }
+
+        .footer-col h3 {
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+            color: white;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .footer-col h3::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 2px;
+            background-color: #f39c12;
+        }
+
+        .footer-col ul {
+            list-style-type: none;
+        }
+
+        .footer-col ul li {
+            margin-bottom: 12px;
+        }
+
+        .footer-col ul li a {
+            color: #f8c9aa;
+            transition: color 0.3s ease;
+        }
+
+        .footer-col ul li a:hover {
+            color: #f39c12;
+            padding-left: 5px;
+        }
+
+        .contact-info li {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 15px;
+            color: #f8c9aa;
+        }
+
+        .contact-info li i {
+            color: #f39c12;
+            margin-top: 3px;
+        }
+
+        .newsletter h4 {
+            font-size: 1rem;
+            margin-bottom: 15px;
+            color: white;
+        }
+
+        .newsletter-form {
+            display: flex;
+        }
+
+        .newsletter-form input {
+            flex: 1;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 4px 0 0 4px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .newsletter-form button {
+            background-color: #f39c12;
+            color: white;
+            border: none;
+            padding: 0 20px;
+            border-radius: 0 4px 4px 0;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .newsletter-form button:hover {
+            background-color: #e67e22;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #f8c9aa;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 992px) {
+            .nav-links {
+                gap: 20px;
+            }
+            
+            .hero h1 {
+                font-size: 2.8rem;
+            }
+            
+            .section-header h2 {
+                font-size: 2.2rem;
+            }
+            
+            .services-grid,
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: block;
+            }
+            
+            .nav-links {
+                position: fixed;
+                top: 90px;
+                left: -100%;
+                width: 100%;
+                background-color: white;
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 20px;
+                box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+                transition: left 0.3s ease;
+                z-index: 999;
+            }
+            
+            .nav-links.active {
+                left: 0;
+            }
+            
+            .nav-link {
+                padding: 15px 0;
+                width: 100%;
+                border-bottom: 1px solid #f0f0f0;
+            }
+            
+            .nav-link:last-child {
+                border-bottom: none;
+            }
+            
+            .hero {
+                padding: 120px 0 60px;
+            }
+            
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+            
+            .hero-stats {
+                padding: 20px;
+            }
+            
+            .stat {
+                min-width: 120px;
+            }
+            
+            .features {
+                grid-template-columns: 1fr;
+            }
+            
+            .address-map-container,
+            .contact-container {
+                flex-direction: column;
+            }
+            
+            .about-content {
+                flex-direction: column;
+            }
+            
+            .about-icon-container {
+                order: 2;
+            }
+            
+            .about-text {
+                order: 1;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .hero h1 {
+                font-size: 1.8rem;
+            }
+            
+            .section-header h2 {
+                font-size: 1.8rem;
+            }
+            
+            .hero-buttons {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .hero-stats {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .about-icon {
+                width: 250px;
+                height: 250px;
+            }
+            
+            .about-icon i {
+                font-size: 6rem;
+            }
+            
+            .about-image,
+            .about-text,
+            .address-section,
+            .map-container,
+            .contact-form {
+                min-width: 100%;
+            }
+            
+            .services-grid,
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header & Navigation -->
+    <header class="header">
+        <div class="container">
+            <nav class="navbar">
+                <a href="#" class="logo">
+                    <div class="logo-icon">NE</div>
+                    <div>
+                        <h1>Natha Enterprises</h1>
+                        <p>Manufacturing Solutions</p>
+                    </div>
+                </a>
+                
+                <div class="nav-links" id="navLinks">
+                    <a href="#home" class="nav-link active">Home</a>
+                    <a href="#about" class="nav-link">About</a>
+                    <a href="#services" class="nav-link">Services</a>
+                    <a href="#products" class="nav-link">Products</a>
+                    <a href="#contact" class="nav-link">Contact</a>
+                    <a href="#contact" class="btn btn-primary">Get Quote</a>
+                </div>
+                
+                <div class="menu-toggle" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="container">
+            <div class="hero-content">
+                <!-- <span class="badge">GST: 27EBKPP1010A1Z8</span> -->
+                <h1>Precision <span class="highlight">Manufacturing</span> Solutions</h1>
+                <p>Manufacturer of high-quality components with industry expertise. Delivering excellence in every product since 2020.</p>
+                <div class="hero-buttons">
+                    <a href="#products" class="btn btn-primary">Our Products</a>
+                    <a href="#contact" class="btn btn-secondary">Contact Us</a>
+                </div>
+            </div>
+            
+            <div class="hero-stats">
+                <div class="stat">
+                    <h3>50+</h3>
+                    <p>Satisfied Clients</p>
+                </div>
+                <div class="stat">
+                    <h3>4+</h3>
+                    <p>Years Experience</p>
+                </div>
+                <div class="stat">
+                    <h3>100%</h3>
+                    <p>GST Compliant</p>
+                </div>
+                <div class="stat">
+                    <h3>98%</h3>
+                    <p>Quality Assurance</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about" id="about">
+        <div class="container">
+            <div class="section-header">
+                <h2>About Natha Enterprises</h2>
+                <p>Excellence in manufacturing since 2020</p>
+            </div>
+            
+            <div class="about-content">
+                <div class="about-icon-container">
+                    <div class="about-icon">
+                        <i class="fas fa-industry"></i>
+                    </div>
+                    <div class="experience-badge">
+                        <h3>4+</h3>
+                        <p>Years Experience</p>
+                    </div>
+                </div>
+                
+                <div class="about-text">
+                    <h3>Driving Manufacturing Innovation</h3>
+                    <p>Natha Enterprises is a manufacturer of precision components for diverse industries. Founded by Shadab Nijam Pathan, our facility in Pune is equipped to handle various manufacturing needs with quality and precision.</p>
+                    
+                    <div class="features">
+                        <div class="feature">
+                            <i class="fas fa-certificate"></i>
+                            <!-- <h4>GST Certified</h4> -->
+                            <!-- <p>Registered with GST: 27EBKPP1010A1Z8 since 2020.</p> -->
+                        </div>
+                        <div class="feature">
+                            <i class="fas fa-cogs"></i>
+                            <h4>Quality Manufacturing</h4>
+                            <p>Precision manufacturing with attention to detail and quality control.</p>
+                        </div>
+                        <div class="feature">
+                            <i class="fas fa-shipping-fast"></i>
+                            <h4>Timely Delivery</h4>
+                            <p>Commitment to on-time delivery with reliable service.</p>
+                        </div>
+                        <div class="feature">
+                            <i class="fas fa-users"></i>
+                            <h4>Customer Focus</h4>
+                            <p>Dedicated to understanding and meeting customer requirements.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section class="services" id="services">
+        <div class="container">
+            <div class="section-header">
+                <h2>Our Manufacturing Services</h2>
+                <p>Comprehensive manufacturing solutions for diverse industries</p>
+            </div>
+            
+            <div class="services-grid">
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-tools"></i>
+                    </div>
+                    <h3>Custom Fabrication</h3>
+                    <p>Precision manufacturing of custom components, brackets, and structural parts using quality materials.</p>
+                    <ul>
+                        <li>Custom design & fabrication</li>
+                        <li>Material selection guidance</li>
+                        <li>Finishing & treatment</li>
+                    </ul>
+                </div>
+                
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-cog"></i>
+                    </div>
+                    <h3>Component Manufacturing</h3>
+                    <p>Manufacturing of precision components, fittings, and parts for various industrial applications.</p>
+                    <ul>
+                        <li>Precision components</li>
+                        <li>Industrial fittings</li>
+                        <li>Custom specifications</li>
+                    </ul>
+                </div>
+                
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-industry"></i>
+                    </div>
+                    <h3>Industrial Solutions</h3>
+                    <p>Custom industrial components including brackets, enclosures, and specialized fittings.</p>
+                    <ul>
+                        <li>Industrial brackets</li>
+                        <li>Specialized enclosures</li>
+                        <li>Structural components</li>
+                    </ul>
+                </div>
+                
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-box"></i>
+                    </div>
+                    <h3>Assembly Services</h3>
+                    <p>Assembly of components and sub-assemblies with quality validation and testing.</p>
+                    <ul>
+                        <li>Component assembly</li>
+                        <li>Quality validation</li>
+                        <li>Packaging solutions</li>
+                    </ul>
+                </div>
+                
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-clipboard-check"></i>
+                    </div>
+                    <h3>Quality Assurance</h3>
+                    <p>Comprehensive quality control with inspection and validation for all manufactured products.</p>
+                    <ul>
+                        <li>Quality inspection</li>
+                        <li>Specification validation</li>
+                        <li>Documentation</li>
+                    </ul>
+                </div>
+                
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                    <h3>Supply Solutions</h3>
+                    <p>Reliable supply of manufactured components with consistent quality and timely delivery.</p>
+                    <ul>
+                        <li>Regular supply</li>
+                        <li>Bulk orders</li>
+                        <li>Just-in-time delivery</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section class="products" id="products">
+        <div class="container">
+            <div class="section-header">
+                <h2>Our Products</h2>
+                <p>High-quality components for various applications</p>
+            </div>
+            
+            <div class="products-grid">
+                <div class="product-card">
+                    <div class="product-icon-container">
+                        <div class="product-icon">
+                            <i class="fas fa-cogs"></i>
+                        </div>
+                        <div class="product-category">Industrial Parts</div>
+                    </div>
+                    <div class="product-info">
+                        <h3>Industrial Components</h3>
+                        <p>Precision-manufactured components, gears, shafts, and fittings for industrial machinery and applications.</p>
+                        <div class="product-tags">
+                            <span>Custom Made</span>
+                            <span>Quality Materials</span>
+                            <span>High Precision</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="product-card">
+                    <div class="product-icon-container">
+                        <div class="product-icon">
+                            <i class="fas fa-car"></i>
+                        </div>
+                        <div class="product-category">Automotive</div>
+                    </div>
+                    <div class="product-info">
+                        <h3>Automotive Components</h3>
+                        <p>Brackets, housings, and components manufactured to exact specifications for automotive applications.</p>
+                        <div class="product-tags">
+                            <span>Automotive Grade</span>
+                            <span>Durable</span>
+                            <span>Quality Tested</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="product-card">
+                    <div class="product-icon-container">
+                        <div class="product-icon">
+                            <i class="fas fa-hammer"></i>
+                        </div>
+                        <div class="product-category">Fabrication</div>
+                    </div>
+                    <div class="product-info">
+                        <h3>Fabricated Components</h3>
+                        <p>Custom brackets, frames, and structural components for enhanced stability and durability.</p>
+                        <div class="product-tags">
+                            <span>Custom Fabrication</span>
+                            <span>Sturdy Design</span>
+                            <span>Durability Tested</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="product-card">
+                    <div class="product-icon-container">
+                        <div class="product-icon">
+                            <i class="fas fa-ruler-combined"></i>
+                        </div>
+                        <div class="product-category">Precision Parts</div>
+                    </div>
+                    <div class="product-info">
+                        <h3>Precision Components</h3>
+                        <p>Calipers, brackets, discs, and hardware components manufactured to meet stringent standards.</p>
+                        <div class="product-tags">
+                            <span>High Precision</span>
+                            <span>Exact Specifications</span>
+                            <span>Quality Certified</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="product-card">
+                    <div class="product-icon-container">
+                        <div class="product-icon">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <div class="product-category">Electrical</div>
+                    </div>
+                    <div class="product-info">
+                        <h3>Electrical Components</h3>
+                        <p>Housings, connectors, brackets, and enclosures for electrical and electronic systems.</p>
+                        <div class="product-tags">
+                            <span>Electrical Safety</span>
+                            <span>Custom Design</span>
+                            <span>Protective</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="product-card">
+                    <div class="product-icon-container">
+                        <div class="product-icon">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <div class="product-category">Custom Solutions</div>
+                    </div>
+                    <div class="product-info">
+                        <h3>Custom Solutions</h3>
+                        <p>Specialized components and assemblies designed for optimal performance and durability.</p>
+                        <div class="product-tags">
+                            <span>Custom Design</span>
+                            <span>Tailored Solutions</span>
+                            <span>Expert Consultation</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="contact" id="contact">
+        <div class="container">
+            <div class="section-header">
+                <h2>Contact Us</h2>
+                <p>Get in touch with our manufacturing experts</p>
+            </div>
+            
+            <!-- Address and Map Section -->
+            <div class="address-map-container">
+                <div class="address-section">
+                    <h3>Natha Enterprises</h3>
+                    <p class="contact-description">Contact us for quotes, technical specifications, or to discuss your manufacturing needs.</p>
+                    
+                    <div class="contact-details">
+                        <div class="contact-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <div>
+                                <h4>Address</h4>
+                                <p>GROUND FLOOR, S R NO . 56/1, SHOP NO 1,<br>OPP BUDDHA VIHAR, ASHOK NAGAR, BHOSARI,<br>Pune, Maharashtra - 411039</p>
+                            </div>
+                        </div>
+                        
+                        <div class="contact-item">
+                            <i class="fas fa-user"></i>
+                            <div>
+                                <h4>Proprietor</h4>
+                                <p>SHADAB NIJAM PATHAN</p>
+                            </div>
+                        </div>
+                        
+                        <div class="contact-item">
+                            <i class="fas fa-id-card"></i>
+                            <div>
+                                <h4>GST Number</h4>
+                                <p>27EBKPP1010A1Z8</p>
+                            </div>
+                        </div>
+                        
+                        <div class="contact-item">
+                            <i class="fas fa-envelope"></i>
+                            <div>
+                                <h4>Email</h4>
+                                <p>account@nathaenterprises.in</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="map-container">
+                    <div class="map-section">
+                        <h3>Our Location</h3>
+                        <div id="map"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-col">
+                    <div class="logo">
+                        <div class="logo-icon">NE</div>
+                        <div>
+                            <h2>Natha Enterprises</h2>
+                            <p> Manufacturing Solutions</p>
+                        </div>
+                    </div>
+                    <p class="footer-text">Registered manufacturer of precision components with commitment to quality, GST compliance, and customer satisfaction since 2020.</p>
+                    <!-- <div class="social-links">
+                        <a href="#"><i class="fab fa-whatsapp"></i></a>
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="mailto:account@nathaenterprises.in"><i class="fas fa-envelope"></i></a>
+                    </div> -->
+                </div>
+                
+                <div class="footer-col">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#about">About Us</a></li>
+                        <li><a href="#services">Services</a></li>
+                        <li><a href="#products">Products</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-col">
+                    <h3>Our Services</h3>
+                    <ul>
+                        <li><a href="#services">Custom Fabrication</a></li>
+                        <li><a href="#services">Component Manufacturing</a></li>
+                        <li><a href="#services">Industrial Solutions</a></li>
+                        <li><a href="#services">Assembly Services</a></li>
+                        <li><a href="#services">Quality Assurance</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-col">
+                    <h3>Contact Info</h3>
+                    <ul class="contact-info">
+                        <li><i class="fas fa-map-marker-alt"></i> Bhosari, Pune - 411039</li>
+                        <!-- <li><i class="fas fa-id-card"></i> GST: 27EBKPP1010A1Z8</li> -->
+                        <li><i class="fas fa-envelope"></i> account@nathaenterprises.in</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2025 Natha Enterprises | All Rights Reserved. </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Mobile Navigation Toggle
+        const menuToggle = document.getElementById('menuToggle');
+        const navLinks = document.getElementById('navLinks');
+
+        menuToggle.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+            menuToggle.innerHTML = navLinks.classList.contains('active') 
+                ? '<i class="fas fa-times"></i>' 
+                : '<i class="fas fa-bars"></i>';
+        });
+
+        // Close mobile menu when clicking on a link
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.classList.remove('active');
+                menuToggle.innerHTML = '<i class="fas fa-bars"></i>';
+            });
+        });
+
+        // Active navigation link on scroll
+        const sections = document.querySelectorAll('section');
+        const navItems = document.querySelectorAll('.nav-link');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                
+                if (pageYOffset >= (sectionTop - 200)) {
+                    current = section.getAttribute('id');
+                }
+            });
+            
+            navItems.forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('href') === `#${current}`) {
+                    item.classList.add('active');
+                }
+            });
+        });
+
+        // Initialize Map (Bhosari, Pune coordinates)
+        function initMap() {
+            const map = L.map('map').setView([18.6397, 73.8417], 15);
+            
+            // Add tile layer
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(map);
+            
+            // Add marker for Bhosari, Pune
+            const marker = L.marker([18.6397, 73.8417]).addTo(map);
+            
+            // Add popup to marker
+            marker.bindPopup("<b>Natha Enterprises</b><br>GROUND FLOOR, S R NO . 56/1, SHOP NO 1<br>OPP BUDDHA VIHAR, ASHOK NAGAR, BHOSARI<br>Pune, Maharashtra - 411039").openPopup();
+            
+            // Add circle to show area
+            const circle = L.circle([18.6397, 73.8417], {
+                color: '#d35400',
+                fillColor: '#d35400',
+                fillOpacity: 0.1,
+                radius: 300
+            }).addTo(map);
+        }
+
+        // Initialize map when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initMap();
+        });
+
+        // Animate stats counter
+        function animateStats() {
+            const stats = document.querySelectorAll('.stat h3');
+            const speed = 200;
+            
+            stats.forEach(stat => {
+                const target = parseInt(stat.innerText.replace('+', '').replace('%', ''));
+                const increment = target / speed;
+                let current = 0;
+                
+                const updateCount = () => {
+                    if (current < target) {
+                        current += increment;
+                        if (stat.innerText.includes('%')) {
+                            stat.innerText = Math.floor(current) + '%';
+                        } else {
+                            stat.innerText = Math.floor(current) + '+';
+                        }
+                        setTimeout(updateCount, 1);
+                    } else {
+                        if (stat.innerText.includes('%')) {
+                            stat.innerText = target + '%';
+                        } else {
+                            stat.innerText = target + '+';
+                        }
+                    }
+                };
+                
+                // Start animation when element is in viewport
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            updateCount();
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                });
+                
+                observer.observe(stat);
+            });
+        }
+
+        // Initialize stats animation when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Wait a bit for page to fully load
+            setTimeout(animateStats, 500);
+        });
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 100,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
